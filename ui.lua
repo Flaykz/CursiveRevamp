@@ -30,6 +30,29 @@ ui.col = 1
 ui.maxBarsDisplayed = false
 ui.numDisplayed = 0
 
+local function FormatTimerText(remaining, showDecimals)
+	if not remaining then
+		return ""
+	end
+
+	local maxDigits = Cursive.db.profile.timermaxdigits or 99
+	if remaining > maxDigits then
+		return tostring(maxDigits) .. "+"
+	end
+
+	if showDecimals and remaining < 10 then
+		return string.format("%.1f", remaining)
+	end
+
+	if remaining < 0 then
+		remaining = 0
+	end
+
+	return tostring(math.ceil(remaining))
+end
+
+Cursive.FormatTimerText = FormatTimerText
+
 local function GetBarFirstSectionWidth()
 	local config = Cursive.db.profile
 
@@ -147,6 +170,8 @@ local function CreateRoot()
 end
 
 ui.unitFrames = {} -- holds all unitFrames for all columns/rows
+ui.targetDebuffPanel = nil
+ui.comboCenterOverlay = nil
 
 Cursive.UpdateFramesFromConfig = function()
 	for col, rows in pairs(ui.unitFrames) do
@@ -159,6 +184,16 @@ Cursive.UpdateFramesFromConfig = function()
 
 	if ui.rootBarFrame then
 		UpdateRootBarFrame()
+	end
+
+	if ui.targetDebuffPanel and Cursive.TargetPanel_UpdateFrame then
+		Cursive.TargetPanel_UpdateFrame()
+		Cursive.TargetPanel_HideIcons()
+	end
+
+	if ui.comboCenterOverlay and Cursive.ComboOverlay_UpdateFrame then
+		Cursive.ComboOverlay_UpdateFrame()
+		ui.comboCenterOverlay:Hide()
 	end
 
 	-- after 3 seconds reset the unit frames so all changes are applied
@@ -456,7 +491,10 @@ local function CreateBarThirdSection(unitFrame, guid)
 		curse.timer:SetFontObject(GameFontHighlight)
 		curse.timer:SetFont(STANDARD_TEXT_FONT, config.cursetimersize, "OUTLINE")
 		curse.timer:SetTextColor(1, 1, 1)
-		curse.timer:SetAllPoints(curse)
+		curse.timer:SetPoint("CENTER", curse, "CENTER", 0, 0)
+		curse.timer:SetWidth(config.curseiconsize)
+		curse.timer:SetHeight(config.curseiconsize)
+		curse.timer:SetJustifyH("CENTER")
 
 		curse.timer:Hide()
 		curse:Hide()
@@ -632,7 +670,7 @@ local function DisplayGuid(guid)
         end
 
         -- curse:SetTexCoord(.078, .92, .079, .937) rounded icons
-        curse.timer:SetText(remaining)
+        curse.timer:SetText(FormatTimerText(remaining, Cursive.db.profile.curseshowdecimals))
         curse.timer:Show()
         curse:Show()
 
@@ -846,6 +884,12 @@ ui:SetScript("OnUpdate", function()
 		ui.row = config.maxrow
 		DisplayGuid(currentTargetGuid)
 	end
+
+	-- update target-only debuff panel
+	if Cursive.TargetPanel_Update then Cursive.TargetPanel_Update() end
+
+	-- update center combo overlay
+	if Cursive.ComboOverlay_Update then Cursive.ComboOverlay_Update() end
 
 	-- hide any remaining unit frames
 	for col, rows in pairs(ui.unitFrames) do

@@ -39,11 +39,37 @@ Cursive:RegisterDefaults("profile", {
 	maxcol = 1,
 	textsize = 9,
 	cursetimersize = 11,
+	timermaxdigits = 99,
 
 	curseordering = L["Expiring soonest -> latest"],
 	curseshowdecimals = false,
 	invertbars = false,
 	expandupwards = false,
+
+	targetpanelenabled = true,
+	targetpanelshowbackdrop = true,
+	targetpanelanchor = "CENTER",
+	targetpanelx = 260,
+	targetpanely = -120,
+	targetpanelscale = 1,
+	targetpaneliconsize = 36,
+	targetpanelspacing = 6,
+	targetpanelmaxdebuffs = 8,
+	targetpaneltimersize = 14,
+	targetpanelshowdecimals = true,
+	targetpanelgrow = "RIGHT",
+
+	combocenteroverlayenabled = true,
+	combocenteroverlayshowalways = false,
+	combocenteroverlayx = 0,
+	combocenteroverlayy = -30,
+	combocenteroverlayscale = 1,
+	combocenteroverlaypointsize = 40,
+	combocenteroverlayspacing = 4,
+	combocenteroverlaygrow = "UP",
+	combocenteroverlaypulse = true,
+	combocenteroverlaypulsespeed = 4,
+	combocenteroverlaypulseamount = 0.2,
 
 	filterincombat = true,
 	filterhostile = true,
@@ -56,6 +82,7 @@ Cursive:RegisterDefaults("profile", {
 	ignorelist = {},
 	ignorelistuseregex = false,
 })
+
 
 local function splitString(str, delimiter)
 	local result = {}
@@ -359,6 +386,7 @@ local barOptions = {
 	},
 }
 
+
 local mobFilters = {
 	["incombat"] = {
 		type = "toggle",
@@ -609,7 +637,7 @@ Cursive.cmdtable = {
 		["spacer2"] = {
 			type = "header",
 			name = " ",
-			order = 21,
+			order = 22,
 		},
 		["maxcurses"] = {
 			type = "range",

@@ -40,4 +40,6 @@ spells\warrior.lua
 curses.lua
 filter.lua
 ui.lua
+target_panel.lua
+combo_overlay.lua
 commands.lua
